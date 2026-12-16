@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>YouTube Music TV, podgląd</title>
+  <title>YTMusic TV View preview</title>
   <style>
     :root {
       color-scheme: dark;
@@ -132,36 +132,36 @@
 <body>
   <header>
     <div class="title-block">
-      <h1>YouTube Music TV</h1>
-      <p>Podgląd interfejsu z mockiem odtwarzacza. Nie wymaga YouTube ani Violentmonkey.</p>
+      <h1>YTMusic TV View</h1>
+      <p>Interface preview with a mock player. Does not require YouTube or Violentmonkey.</p>
     </div>
-    <a class="open-link" href="frame.html" target="_blank" rel="noopener">Otwórz sam podgląd</a>
+    <a class="open-link" href="frame.html" target="_blank" rel="noopener">Open preview only</a>
   </header>
 
   <div class="toolbar">
-    <div class="group" role="group" aria-label="Rozmiar podglądu">
-      <span class="group-label">Rozmiar</span>
+    <div class="group" role="group" aria-label="Preview size">
+      <span class="group-label">Size</span>
       <button type="button" data-size="1920x1080" aria-pressed="false">1920 x 1080</button>
       <button type="button" data-size="1280x720" aria-pressed="true" class="active">1280 x 720</button>
       <button type="button" data-size="900x600" aria-pressed="false">900 x 600</button>
       <button type="button" data-size="600x800" aria-pressed="false">600 x 800</button>
     </div>
-    <div class="group" role="group" aria-label="Stan podglądu">
-      <span class="group-label">Stan</span>
-      <button type="button" data-state="normal" aria-pressed="true" class="active">Odtwarzanie</button>
-      <button type="button" data-state="pause" aria-pressed="false">Pauza</button>
-      <button type="button" data-state="next15" aria-pressed="false">Ostatnie 15 s</button>
-      <button type="button" data-state="repeat-one" aria-pressed="false">Powtórz jeden</button>
-      <button type="button" data-state="ad" aria-pressed="false">Reklama</button>
-      <button type="button" data-state="empty" aria-pressed="false">Brak utworu</button>
-      <button type="button" data-state="error" aria-pressed="false">Błąd</button>
-      <button type="button" data-state="live" aria-pressed="false">Na żywo</button>
+    <div class="group" role="group" aria-label="Preview state">
+      <span class="group-label">State</span>
+      <button type="button" data-state="normal" aria-pressed="true" class="active">Playing</button>
+      <button type="button" data-state="pause" aria-pressed="false">Paused</button>
+      <button type="button" data-state="next15" aria-pressed="false">Last 15 s</button>
+      <button type="button" data-state="repeat-one" aria-pressed="false">Repeat one</button>
+      <button type="button" data-state="ad" aria-pressed="false">Ad</button>
+      <button type="button" data-state="empty" aria-pressed="false">No track</button>
+      <button type="button" data-state="error" aria-pressed="false">Error</button>
+      <button type="button" data-state="live" aria-pressed="false">Live</button>
     </div>
   </div>
 
   <div class="stage">
     <div class="holder" id="holder">
-      <iframe id="frame" src="frame.html" title="Podgląd widoku TV" allow="fullscreen"></iframe>
+      <iframe id="frame" src="frame.html" title="TV view preview" allow="fullscreen"></iframe>
     </div>
   </div>
 

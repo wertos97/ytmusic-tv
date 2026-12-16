@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         YouTube Music TV
+// @name         YTMusic TV View
 // @namespace    rnz.local/ytmusic-tv
-// @version      0.7.1
-// @description  Pełnoekranowy widok odtwarzacza dla YouTube Music
+// @version      0.8.0
+// @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
 // @homepageURL  https://github.com/wertos97/ytmusic-tv
@@ -341,7 +341,7 @@
     ui.prevBtn = createEl('button', {
       class: 'btn transport-btn',
       type: 'button',
-      'aria-label': 'Poprzedni utwór',
+      'aria-label': 'Previous track',
       onclick: () => {
         adapter.command('prev');
         scheduleRefresh();
@@ -352,7 +352,7 @@
     ui.playBtn = createEl('button', {
       class: 'btn transport-btn primary',
       type: 'button',
-      'aria-label': 'Odtwórz',
+      'aria-label': 'Play',
       onclick: togglePlay
     });
     ui.playBtn.append(ICONS.play());
@@ -360,7 +360,7 @@
     ui.nextBtn = createEl('button', {
       class: 'btn transport-btn',
       type: 'button',
-      'aria-label': 'Następny utwór',
+      'aria-label': 'Next track',
       onclick: () => {
         adapter.command('next');
         scheduleRefresh();
@@ -383,7 +383,7 @@
       max: '0',
       step: '0.1',
       value: '0',
-      'aria-label': 'Postęp utworu'
+      'aria-label': 'Track progress'
     });
     ui.seekTrack = createEl('div', { class: 'seek-track', 'aria-hidden': 'true' });
     ui.seekWrap = createEl('div', { class: 'seek-wrap' }, ui.seek, ui.seekTrack);
@@ -394,7 +394,7 @@
 
     ui.nextArt = createEl('img', { class: 'next-art', alt: '', decoding: 'async', width: 800, height: 450 });
     ui.nextArtWrap = createEl('div', { class: 'next-art-wrap' }, ui.nextArt);
-    ui.nextLabel = createEl('p', { class: 'next-label', text: 'Następnie' });
+    ui.nextLabel = createEl('p', { class: 'next-label', text: 'Up next' });
     ui.nextTitle = createEl('p', { class: 'next-title' });
     ui.nextArtist = createEl('p', { class: 'next-artist' });
     ui.nextCard = createEl('div', { class: 'next-card', 'aria-hidden': 'true' },
@@ -405,8 +405,8 @@
     ui.closeBtn = createEl('button', {
       class: 'btn close-btn',
       type: 'button',
-      'aria-label': 'Zamknij widok TV',
-      title: 'Zamknij (Esc)',
+      'aria-label': 'Close TV view',
+      title: 'Close (Esc)',
       onclick: close
     });
     ui.closeBtn.append(ICONS.close());
@@ -414,10 +414,10 @@
     ui.settingsBtn = createEl('button', {
       class: 'btn close-btn settings-btn',
       type: 'button',
-      'aria-label': 'Ustawienia widoku',
+      'aria-label': 'View settings',
       'aria-expanded': 'false',
       'aria-controls': 'ytv-settings-panel',
-      title: 'Ustawienia widoku (S)',
+      title: 'View settings (S)',
       onclick: toggleSettings
     });
     ui.settingsBtn.append(ICONS.settings());
@@ -457,7 +457,7 @@
       max: '140',
       step: '5',
       value: String(settings.artSize),
-      'aria-label': 'Rozmiar okładki'
+      'aria-label': 'Cover size'
     });
     ui.sizeOutput = createEl('output', { class: 'settings-value', for: 'ytv-art-size', text: settings.artSize + '%' });
     ui.sizeInput.addEventListener('input', () => {
@@ -475,7 +475,7 @@
       max: '200',
       step: '4',
       value: String(settings.bottomOffset),
-      'aria-label': 'Dystans od dolnej krawędzi'
+      'aria-label': 'Bottom edge offset'
     });
     ui.bottomOutput = createEl('output', { class: 'settings-value', for: 'ytv-bottom-offset', text: settings.bottomOffset + ' px' });
     ui.bottomInput.addEventListener('input', () => {
@@ -496,54 +496,54 @@
       class: 'settings-panel',
       id: 'ytv-settings-panel',
       role: 'dialog',
-      'aria-label': 'Ustawienia widoku',
+      'aria-label': 'View settings',
       'aria-hidden': 'true'
     },
       createEl('div', { class: 'settings-head' },
-        createEl('h2', { class: 'settings-title', text: 'Ustawienia widoku' }),
+        createEl('h2', { class: 'settings-title', text: 'View settings' }),
         createEl('button', {
           class: 'btn close-btn settings-close',
           type: 'button',
-          'aria-label': 'Zamknij ustawienia',
-          title: 'Zamknij ustawienia (Esc)',
+          'aria-label': 'Close settings',
+          title: 'Close settings (Esc)',
           onclick: () => closeSettings()
         }, ICONS.close())
       ),
-      makeChoiceGroup('Układ', 'layout', [
-        { value: 'left', label: 'Klasyczny' },
-        { value: 'center', label: 'Środek' },
-        { value: 'right', label: 'Prawa' }
+      makeChoiceGroup('Layout', 'layout', [
+        { value: 'left', label: 'Classic' },
+        { value: 'center', label: 'Center' },
+        { value: 'right', label: 'Right' }
       ]),
       createEl('div', { class: 'settings-group' },
         createEl('div', { class: 'settings-label-row' },
-          createEl('label', { class: 'settings-label', for: 'ytv-art-size', text: 'Rozmiar okładki' }),
+          createEl('label', { class: 'settings-label', for: 'ytv-art-size', text: 'Cover size' }),
           ui.sizeOutput
         ),
         ui.sizeInput
       ),
       createEl('div', { class: 'settings-group' },
         createEl('div', { class: 'settings-label-row' },
-          createEl('label', { class: 'settings-label', for: 'ytv-bottom-offset', text: 'Dystans od dolnej krawędzi' }),
+          createEl('label', { class: 'settings-label', for: 'ytv-bottom-offset', text: 'Bottom edge offset' }),
           ui.bottomOutput
         ),
         ui.bottomInput
       ),
-      makeChoiceGroup('Sterowanie', 'transport', [
+      makeChoiceGroup('Controls', 'transport', [
         { value: 'auto', label: 'Auto' },
-        { value: 'left', label: 'Lewo' },
-        { value: 'right', label: 'Prawo' }
+        { value: 'left', label: 'Left' },
+        { value: 'right', label: 'Right' }
       ]),
-      makeChoiceGroup('Animacja tła', 'bgAnim', [
-        { value: 'off', label: 'Brak' },
+      makeChoiceGroup('Background animation', 'bgAnim', [
+        { value: 'off', label: 'None' },
         { value: 'aurora', label: 'Aurora' },
-        { value: 'flow', label: 'Przepływ' },
-        { value: 'pulse', label: 'Puls' }
+        { value: 'flow', label: 'Flow' },
+        { value: 'pulse', label: 'Pulse' }
       ]),
-      createEl('p', { class: 'settings-hint', text: 'Zmiany zapisują się na tym urządzeniu.' }),
+      createEl('p', { class: 'settings-hint', text: 'Changes are saved on this device.' }),
       createEl('button', {
         class: 'settings-reset',
         type: 'button',
-        text: 'Przywróć domyślne',
+        text: 'Reset to defaults',
         onclick: () => {
           Object.assign(settings, DEFAULT_SETTINGS);
           applySettings();
@@ -650,8 +650,8 @@
       class: 'root',
       role: 'dialog',
       'aria-modal': 'true',
-      'aria-label': 'Widok telewizyjny YouTube Music',
-      lang: 'pl',
+      'aria-label': 'YouTube Music TV view',
+      lang: 'en',
       'data-state': 'loading',
       'data-controls': 'hidden',
       'data-cursor': 'visible',
@@ -685,8 +685,8 @@
       triggerButton = createEl('button', {
         class: 'trigger',
         type: 'button',
-        'aria-label': 'Otwórz widok TV (Shift+F)',
-        title: 'Widok TV (Shift+F)',
+        'aria-label': 'Open TV view (Shift+F)',
+        title: 'TV view (Shift+F)',
         onclick: open
       });
       triggerButton.append(tvIcon());
@@ -708,8 +708,8 @@
     function paintProgress(time, duration, status) {
       const pct = duration > 0 ? clamp((time / duration) * 100, 0, 100) : 0;
       ui.seekWrap.style.setProperty('--progress', pct.toFixed(3) + '%');
-      ui.seek.setAttribute('aria-valuetext', fmtTime(time) + ' z ' + fmtTime(duration));
-      setText(ui.current, status === 'live' ? 'Na żywo' : fmtTime(time));
+      ui.seek.setAttribute('aria-valuetext', fmtTime(time) + ' of ' + fmtTime(duration));
+      setText(ui.current, status === 'live' ? 'Live' : fmtTime(time));
     }
 
     function renderState(snap) {
@@ -717,30 +717,30 @@
       const config = {
         loading: {
           kicker: 'YouTube Music',
-          title: 'Łączenie z odtwarzaczem',
+          title: 'Connecting to player',
           text: '',
           action: '',
           spinner: true
         },
         ad: {
-          kicker: 'Reklama',
-          title: 'Trwa reklama',
-          text: 'Odtwarzanie wróci po reklamie.',
+          kicker: 'Ad',
+          title: 'Ad in progress',
+          text: 'Playback will resume after the ad.',
           action: '',
           spinner: false
         },
         empty: {
           kicker: 'YouTube Music',
-          title: 'Nic nie jest odtwarzane',
-          text: 'Włącz utwór w YouTube Music. Ten widok wypełni się sam, kiedy zacznie grać.',
-          action: 'Wróć do YouTube Music',
+          title: 'Nothing is playing',
+          text: 'Play a song in YouTube Music. This view will fill in automatically when playback starts.',
+          action: 'Back to YouTube Music',
           spinner: false
         },
         error: {
           kicker: 'Problem',
-          title: 'Nie mogę odczytać odtwarzacza',
-          text: 'Odśwież stronę YouTube Music. Jeśli to nie pomoże, sprawdź, czy skrypt jest włączony i działa w trybie content w Violentmonkey.',
-          action: 'Spróbuj ponownie',
+          title: 'Cannot read the player',
+          text: 'Refresh the YouTube Music page. If that does not help, check that the script is enabled and runs in content mode in Violentmonkey.',
+          action: 'Try again',
           spinner: false
         }
       }[status];
@@ -778,7 +778,7 @@
       if (shouldShow && !visible) {
         ui.nextCard.classList.add('is-visible');
         if (next) {
-          announce('Za chwilę: ' + next.title + (next.artist ? ', ' + next.artist : '') + '.');
+          announce('Up next: ' + next.title + (next.artist ? ', ' + next.artist : '') + '.');
         }
       } else if (!shouldShow && visible) {
         ui.nextCard.classList.remove('is-visible');
@@ -813,7 +813,7 @@
       ui.artist.hidden = !artist;
 
       setPlayIcon(!!snap.isPlaying);
-      ui.playBtn.setAttribute('aria-label', snap.isPlaying ? 'Pauza' : 'Odtwórz');
+      ui.playBtn.setAttribute('aria-label', snap.isPlaying ? 'Pause' : 'Play');
 
       baseTime = Number.isFinite(snap.currentTime) ? snap.currentTime : 0;
       baseAt = performance.now();
@@ -836,14 +836,14 @@
       const videoId = track ? track.videoId : '';
       if ((status === 'ok' || status === 'live') && videoId && videoId !== lastAnnouncedId) {
         lastAnnouncedId = videoId;
-        announce('Teraz gra: ' + title + (artist ? ', ' + artist : '') + '.');
+        announce('Now playing: ' + title + (artist ? ', ' + artist : '') + '.');
       }
 
       if (status !== previousStatus) {
-        if (status === 'ad') announce('Reklama.');
-        else if (status === 'empty') announce('Nic nie jest odtwarzane.');
-        else if (status === 'error') announce('Nie mogę odczytać odtwarzacza.');
-        else if (status === 'loading') announce('Łączenie z odtwarzaczem.');
+        if (status === 'ad') announce('Ad.');
+        else if (status === 'empty') announce('Nothing is playing.');
+        else if (status === 'error') announce('Cannot read the player.');
+        else if (status === 'loading') announce('Connecting to player.');
       }
 
       if (previousId && videoId && previousId !== videoId) {
@@ -893,7 +893,7 @@
         snapshot.isPlaying = nextPlaying;
         snapshot.isBuffering = false;
         setPlayIcon(nextPlaying);
-        ui.playBtn.setAttribute('aria-label', nextPlaying ? 'Pauza' : 'Odtwórz');
+        ui.playBtn.setAttribute('aria-label', nextPlaying ? 'Pause' : 'Play');
       }
       scheduleRefresh();
     }
@@ -920,9 +920,9 @@
     function changeVolume(delta) {
       const result = adapter.command('volume', delta);
       if (result && typeof result.volume === 'number') {
-        showVolume(result.volume <= 0 ? 'Wyciszono' : 'Głośność ' + Math.round(result.volume) + '%');
+        showVolume(result.volume <= 0 ? 'Muted' : 'Volume ' + Math.round(result.volume) + '%');
       } else {
-        showVolume(delta > 0 ? 'Głośniej' : 'Ciszej');
+        showVolume(delta > 0 ? 'Volume up' : 'Volume down');
       }
     }
 
@@ -930,11 +930,11 @@
       const result = adapter.command('mute');
       if (result && typeof result.muted === 'boolean') {
         if (result.muted) {
-          showVolume('Wyciszono');
+          showVolume('Muted');
         } else if (typeof result.volume === 'number') {
-          showVolume('Głośność ' + Math.round(result.volume) + '%');
+          showVolume('Volume ' + Math.round(result.volume) + '%');
         } else {
-          showVolume('Dźwięk włączony');
+          showVolume('Sound on');
         }
       }
       scheduleRefresh();
@@ -1212,7 +1212,7 @@
         if (event.shiftKey) {
           adapter.command(direction < 0 ? 'prev' : 'next');
           scheduleRefresh();
-          announce(direction < 0 ? 'Poprzedni utwór.' : 'Następny utwór.');
+          announce(direction < 0 ? 'Previous track.' : 'Next track.');
         } else {
           seekBy(direction * 10);
         }

@@ -1,131 +1,131 @@
-# YouTube Music TV
+# YTMusic TV View
 
-Nieoficjalny userscript do Violentmonkey. Dodaje do YouTube Music widok pełnoekranowy w stylu telewizyjnego odtwarzacza: okładka z podpisami, sterowanie, pasek postępu, karta następnego utworu w ostatnich 15 sekundach oraz animowane tło. Układ, rozmiar okładki i animację można zmienić w panelu ustawień.
+An unofficial userscript for Violentmonkey. It adds a fullscreen TV-style player view to YouTube Music: cover art with captions, playback controls, a progress bar, an "Up next" card during the last 15 seconds and an animated background. Layout, cover size, bottom offset and background animation can be changed in the settings panel.
 
-Projekt jest niezależny od Google i YouTube.
+This project is independent of Google and YouTube.
 
-## Instalacja z GitHuba
+## Install from GitHub
 
-Kliknij [ytmusic-tv.user.js](https://raw.githubusercontent.com/wertos97/ytmusic-tv/main/ytmusic-tv.user.js) i zatwierdź instalację w Violentmonkey lub Tampermonkey. Skrypt aktualizuje się z repozytorium GitHub.
+Click [ytmusic-tv.user.js](https://raw.githubusercontent.com/wertos97/ytmusic-tv/main/ytmusic-tv.user.js) and confirm the installation in Violentmonkey or Tampermonkey. The script updates automatically from the GitHub repository.
 
-Repozytorium: [github.com/wertos97/ytmusic-tv](https://github.com/wertos97/ytmusic-tv).
+Repository: [github.com/wertos97/ytmusic-tv](https://github.com/wertos97/ytmusic-tv).
 
-## Instalacja w Violentmonkey
+## Install in Violentmonkey
 
-1. Otwórz panel Violentmonkey i kliknij `+`, żeby dodać nowy skrypt.
-2. Usuń przykładową treść i wklej cały plik `ytmusic-tv.user.js`.
-3. Zapisz skrypt (`Ctrl+S`).
-4. Otwórz lub odśwież `https://music.youtube.com/`.
-5. Nad prawym końcem paska odtwarzacza pojawi się mały przycisk z ikoną telewizora. Kliknij go albo naciśnij `Shift+F`.
+1. Open the Violentmonkey panel and click `+` to add a new script.
+2. Remove the sample content and paste the whole `ytmusic-tv.user.js` file.
+3. Save the script (`Ctrl+S`).
+4. Open or reload `https://music.youtube.com/`.
+5. A small TV icon button appears near the right end of the player bar. Click it or press `Shift+F`.
 
-Skrypt ma ustawione `@inject-into content` i `@grant none`. Nie zmieniaj trybu na `page`: YouTube Music wymusza Trusted Types, a w trybie content odczyt odtwarzacza odbywa się przez `wrappedJSObject` w Firefoksie. Skrypt nie prosi o żadne uprawnienia i nie wysyła danych poza YouTube.
+The script uses `@inject-into content` and `@grant none`. Do not switch it to `page` mode: YouTube Music enforces Trusted Types, and in content mode the player is read through `wrappedJSObject` in Firefox. The script does not request any permissions and does not send data outside YouTube.
 
-## Używanie
+## Usage
 
-Widok przykrywa stronę, ale nie zatrzymuje muzyki. Po zamknięciu YouTube Music wraca do stanu sprzed otwarcia.
+The view covers the page but does not stop the music. When closed, YouTube Music returns to the state it was in before opening.
 
-- Przycisk TV nad paskiem odtwarzacza otwiera widok.
-- `Shift+F` otwiera i zamyka widok.
-- `Esc` zamyka widok (lub panel ustawień, jeśli jest otwarty). Jeśli pełny ekran nie włączył się automatycznie, naciśnij `F11`.
-- Domyślnie okładka jest w lewym dolnym rogu, a tytuł i wykonawca po jej prawej stronie, wyrównane do dołu, nad paskiem postępu. Napis `Teraz gra` nie jest pokazywany.
-- Przycisk z suwakami w prawym górnym rogu albo klawisz `S` otwiera **Ustawienia widoku**. Można w nich wybrać układ, rozmiar okładki, dystans od dolnej krawędzi, stronę sterowania i animację tła.
-- Sterowanie jest przy prawej krawędzi ekranu, a X w prawym górnym rogu. Oba elementy pojawiają się po ruchu myszy i znikają po około 3 sekundach. Okładka, podpisy i pasek postępu zostają widoczne.
-- Karta `Następnie` pojawia się w prawym dolnym rogu, nad paskiem postępu, tylko w ostatnich 15 sekundach utworu. Nie pokazuje się przy reklamie, braku utworu, streamie na żywo ani przy powtarzaniu jednego utworu. W wąskim oknie pionowym karta przechodzi nad blok okładki, żeby nie nachodzić na sterowanie.
+- The TV button above the player bar opens the view.
+- `Shift+F` opens and closes the view.
+- `Esc` closes the view (or the settings panel, if it is open). If fullscreen did not start automatically, press `F11`.
+- By default the cover is in the bottom-left corner, with the title and artist to its right, bottom-aligned above the progress bar. A "Now playing" caption is not shown.
+- The sliders button in the top-right corner or the `S` key opens **View settings**. You can choose the layout, cover size, bottom edge offset, controls side and background animation.
+- The controls are on the right edge of the screen, and the X is in the top-right corner. Both appear when the mouse moves and disappear after about 3 seconds. The cover, captions and progress bar stay visible.
+- The `Up next` card appears in the bottom-right corner above the progress bar only during the last 15 seconds of a track. It does not appear during ads, when nothing is playing, during live streams or when repeating a single track. In a narrow portrait window the card moves above the cover block so it does not overlap the controls.
 
-### Skróty
+### Shortcuts
 
-| Klawisz | Akcja |
+| Key | Action |
 |---|---|
-| `Shift+F` | Otwórz lub zamknij widok TV |
-| `Spacja` | Odtwarzanie lub pauza |
-| `←` `→` | Przewiń 10 sekund |
-| `Shift+←` `Shift+→` | Poprzedni lub następny utwór |
-| `↑` `↓` | Głośność |
-| `M` | Wycisz |
-| `Esc` | Zamknij widok |
-| `S` | Otwórz lub zamknij ustawienia widoku |
-| `Tab` | Przejście po kontrolkach |
+| `Shift+F` | Open or close the TV view |
+| `Space` | Play or pause |
+| `←` `→` | Seek 10 seconds |
+| `Shift+←` `Shift+→` | Previous or next track |
+| `↑` `↓` | Volume |
+| `M` | Mute |
+| `Esc` | Close the view |
+| `S` | Open or close view settings |
+| `Tab` | Move through controls |
 
-## Ustawienia widoku
+## View settings
 
-Panel otwiera się przyciskiem suwaków w prawym górnym rogu albo klawiszem `S`; zamyka go `Esc`, kliknięcie tła lub X w panelu. Ustawienia zapisują się w `localStorage` przeglądarki pod kluczem `ytv.settings.v1` i obowiązują na tej przeglądarce.
+The panel opens with the sliders button in the top-right corner or the `S` key; it closes with `Esc`, a click on the backdrop or the X in the panel. Settings are saved in the browser's `localStorage` under the key `ytv.settings.v1` and apply to this browser.
 
-| Ustawienie | Opcje |
+| Setting | Options |
 |---|---|
-| Układ | **Klasyczny** (okładka po lewej, tekst po prawej), **Środek** (okładka nad tekstem, wyśrodkowane), **Prawa** (okładka po prawej, tekst po lewej) |
-| Rozmiar okładki | Suwak 70–140% domyślnego rozmiaru |
-| Dystans od dolnej krawędzi | Suwak 0–200 px (domyślnie 0) — podnosi cały dolny interfejs (pasek postępu, okładkę z podpisami i kartę następnego utworu), np. przy overscanie telewizora |
-| Sterowanie | **Auto** (po przeciwnej stronie niż informacje), **Lewo**, **Prawo** |
-| Animacja tła | **Brak**, **Aurora** (powolne kolorowe plamy), **Przepływ** (przesuwający się pas światła), **Puls** (delikatne oddychające światło) |
+| Layout | **Classic** (cover on the left, text on the right), **Center** (cover above text, centered), **Right** (cover on the right, text on the left) |
+| Cover size | Slider 70–140% of the default size |
+| Bottom edge offset | Slider 0–200 px (default 0) — raises the whole bottom interface (progress bar, cover with captions and "Up next" card), e.g. for TV overscan |
+| Controls | **Auto** (opposite side from the info block), **Left**, **Right** |
+| Background animation | **None**, **Aurora** (slow color blobs), **Flow** (drifting light band), **Pulse** (soft breathing glow) |
 
-Animacje tła są czysto CSS-owe (transformacje i przezroczystość) i wyłączają się przy `prefers-reduced-motion`. W układzie środkowym karta następnego utworu przenosi się w prawy górny róg, a w układzie prawym — w lewy dolny, żeby nie nachodzić na okładkę.
+Background animations are pure CSS (transforms and opacity) and are disabled with `prefers-reduced-motion`. In the center layout the "Up next" card moves to the top-right corner, and in the right layout — to the bottom-left, so it does not overlap the cover.
 
-## Stany widoku
+## View states
 
-- **Odtwarzanie**: okładka i podpisy w lewym dolnym rogu, sterowanie przy prawej krawędzi, pasek postępu na dole.
-- **Pauza**: ten sam układ, przycisk odtwarzania zamiast pauzy.
-- **Ostatnie 15 sekund**: w prawym dolnym rogu pojawia się karta następnego utworu.
-- **Reklama**: komunikat zamiast sterowania, bez udawania, że leci muzyka.
-- **Brak utworu**: komunikat i przycisk powrotu do YouTube Music.
-- **Błąd**: komunikat, przycisk `Spróbuj ponownie` i wskazówka o trybie content.
-- **Na żywo**: bez paska przewijania, z oznaczeniem `Na żywo`.
+- **Playing**: cover and captions in the bottom-left corner, controls on the right edge, progress bar at the bottom.
+- **Paused**: the same layout, with a play button instead of pause.
+- **Last 15 seconds**: the "Up next" card appears in the bottom-right corner.
+- **Ad**: a message instead of the controls, without pretending that music is playing.
+- **No track**: a message and a button to return to YouTube Music.
+- **Error**: a message, a `Try again` button and a hint about content mode.
+- **Live**: no seek bar, with a `Live` label.
 
-Zmiana utworu nie pokazuje ekranu `Łączenie z odtwarzaczem`. Poprzednia okładka i podpisy zostają na chwilę do momentu, gdy YouTube Music poda metadane nowego utworu, a potem płynnie przechodzą w nowe.
+A track change does not show the `Connecting to player` screen. The previous cover and captions stay for a moment until YouTube Music provides the new track's metadata, then fade into the new ones.
 
-## Rozwiązywanie problemów
+## Troubleshooting
 
-**Nie ma przycisku TV.**
-Sprawdź, czy skrypt jest włączony dla `music.youtube.com`, i odśwież stronę. W konsoli Firefoksa wpisy ze skryptu zaczynają się od `[YTV]`.
+**There is no TV button.**
+Check that the script is enabled for `music.youtube.com` and reload the page. In the Firefox console, log entries from the script start with `[YTV]`.
 
-**Widok pokazuje `Nie mogę odczytać odtwarzacza`.**
-Odśwież stronę YouTube Music. Upewnij się, że skrypt działa w trybie `content`, a nie `page`. Jeśli błąd wraca, YouTube mógł zmienić wewnętrzne API odtwarzacza. Adapter jest w jednym miejscu pliku, więc poprawka jest zwykle niewielka.
+**The view shows `Cannot read the player`.**
+Reload the YouTube Music page. Make sure the script runs in `content` mode, not `page` mode. If the error keeps coming back, YouTube may have changed the player's internal API. The adapter is in one place in the file, so the fix is usually small.
 
-**Pełny ekran nie chce się włączyć.**
-Firefox wymaga gestu użytkownika. Widok sam prosi o pełny ekran przy otwarciu. Jeśli przeglądarka odmówi, naciśnij `F11`. Widok działa też jako warstwa na oknie, bez pełnego ekranu.
+**Fullscreen does not start.**
+Firefox requires a user gesture. The view requests fullscreen itself when opened. If the browser refuses, press `F11`. The view also works as an overlay on the window without fullscreen.
 
-**Karta następnego utworu się nie pojawia.**
-Pojawia się tylko w ostatnich 15 sekundach odtwarzania. Sprawdź, czy nie jest włączone powtarzanie jednego utworu, czy nie leci reklama i czy utwór nie jest streamem na żywo.
+**The "Up next" card does not appear.**
+It only appears during the last 15 seconds of playback. Check that repeat-one is not enabled, that no ad is playing and that the track is not a live stream.
 
-**Okładka jest przycięta.**
-YouTube Music udostępnia najczęściej kadr 16:9, a widok TV kadruje go do kwadratu. To celowe, żeby zachować układ podobny do telewizyjnych odtwarzaczy muzyki.
+**The cover is cropped.**
+YouTube Music usually provides a 16:9 image, and the TV view crops it to a square. This is intentional to keep a layout similar to TV music players.
 
-## Podgląd bez YouTube
+## Preview without YouTube
 
-W folderze `preview` jest harness z mockiem odtwarzacza. Nie wymaga YouTube ani Violentmonkey.
+The `preview` folder contains a harness with a mock player. It does not require YouTube or Violentmonkey.
 
 ```powershell
 cd ytmusic-tv
 python -m http.server 8777
 ```
 
-Otwórz `http://127.0.0.1:8777/preview/harness.html`. Na górze strony są przyciski rozmiaru (`1920 x 1080`, `1280 x 720`, `900 x 600`, `600 x 800`) i stanu (`Odtwarzanie`, `Pauza`, `Ostatnie 15 s`, `Powtórz jeden`, `Reklama`, `Brak utworu`, `Błąd`, `Na żywo`).
+Open `http://127.0.0.1:8777/preview/harness.html`. The top of the page has size buttons (`1920 x 1080`, `1280 x 720`, `900 x 600`, `600 x 800`) and state buttons (`Playing`, `Paused`, `Last 15 s`, `Repeat one`, `Ad`, `No track`, `Error`, `Live`).
 
-Jeśli zmieniasz pliki i chcesz mieć pewność, że przeglądarka nie użyje starych wersji, uruchom `python preview/server.py` i otwórz `http://127.0.0.1:8778/preview/harness.html`. Ten serwer wysyła `Cache-Control: no-store`.
+If you change files and want to make sure the browser does not use old versions, run `python preview/server.py` and open `http://127.0.0.1:8778/preview/harness.html`. That server sends `Cache-Control: no-store`.
 
-Harness ładuje dokładnie ten sam plik `ytmusic-tv.user.js` i ten sam CSS, tylko z mockiem zamiast adaptera YouTube. `preview/frame.html` otwiera sam widok w ramce.
+The harness loads the exact same `ytmusic-tv.user.js` file and the same CSS, only with a mock instead of the YouTube adapter. `preview/frame.html` opens the view alone in an iframe.
 
-## Sprawdzenie składni
+## Syntax check
 
 ```powershell
 node --check ytmusic-tv/ytmusic-tv.user.js
 node --check ytmusic-tv/preview/mock-adapter.js
 ```
 
-## Pliki
+## Files
 
-| Plik | Rola |
+| File | Role |
 |---|---|
-| `ytmusic-tv.user.js` | Cały produkt: metadane, CSS, widok, adapter YouTube Music |
-| `preview/harness.html` | Podgląd z wyborem rozmiaru i stanu |
-| `preview/frame.html` | Sam widok w ramce, używany przez harness |
-| `preview/mock-adapter.js` | Mock odtwarzacza i kolejki |
-| `preview/server.py` | Serwer podglądu bez cache, opcjonalny |
+| `ytmusic-tv.user.js` | The whole product: metadata, CSS, view, YouTube Music adapter |
+| `preview/harness.html` | Preview with size and state selection |
+| `preview/frame.html` | The view alone in an iframe, used by the harness |
+| `preview/mock-adapter.js` | Mock player and queue |
+| `preview/server.py` | No-cache preview server, optional |
 
-## Ograniczenia
+## Limitations
 
-- Brak listy całej kolejki, tekstów utworów, wyszukiwania i wizualizera.
-- Brak automatycznej aktualizacji. Po zmianie pliku wklej go ponownie do Violentmonkey i odśwież stronę.
-- Wygląd jest projektowany pod ekran poziomy. W pionie i w bardzo niskich oknach układ przechodzi w jedną kolumnę, a przy skrajnie małej wysokości okładka jest ukrywana, żeby karta następnego utworu nie nachodziła na sterowanie.
-- YouTube Music może zmienić wewnętrzne API. Cały dostęp jest w adapterze, więc zmiana nie wymaga przepisywania interfejsu.
+- No full queue list, lyrics, search or visualizer.
+- Installs from GitHub update automatically. If you paste the file manually into Violentmonkey, paste it again after a change and reload the page.
+- The design targets landscape screens. In portrait and very short windows the layout switches to a single column, and at extremely low heights the cover is hidden so the "Up next" card does not overlap the controls.
+- YouTube Music may change its internal API. All access goes through the adapter, so a change does not require rewriting the interface.
 
-Wersja: `0.7.1`.
+Version: `0.8.0`.
