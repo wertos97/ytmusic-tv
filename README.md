@@ -4,6 +4,10 @@ An unofficial userscript for Violentmonkey. It adds a fullscreen TV-style player
 
 This project is independent of Google and YouTube.
 
+## Install from Greasy Fork
+
+Install from [greasyfork.org/scripts/611216-ytmusic-tv-view](https://greasyfork.org/en/scripts/611216-ytmusic-tv-view). Installs from Greasy Fork update through Greasy Fork.
+
 ## Install from GitHub
 
 Click [ytmusic-tv.user.js](https://raw.githubusercontent.com/wertos97/ytmusic-tv/main/ytmusic-tv.user.js) and confirm the installation in Violentmonkey or Tampermonkey. The script updates automatically from the GitHub repository.
