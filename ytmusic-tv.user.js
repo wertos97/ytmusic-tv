@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    rnz.local/ytmusic-tv
-// @version      0.8.0
+// @version      0.8.1
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -255,6 +255,7 @@
     let lastAnnouncedId = '';
     let playIconState = null;
     let lastNextPaint = 0;
+    let bgTimer = 0;
     const settings = loadSettings();
     let settingsOpen = false;
 
@@ -321,11 +322,10 @@
     // ----- DOM -----
 
     ui.bgArt = createEl('img', { class: 'bg-art', alt: '', decoding: 'async', width: 800, height: 450 });
-    const bgFx = createEl('div', { class: 'bg-fx' },
-      createEl('span', { class: 'fx fx-a' }),
-      createEl('span', { class: 'fx fx-b' }),
-      createEl('span', { class: 'fx fx-c' })
-    );
+    ui.fxA = createEl('span', { class: 'fx fx-a' });
+    ui.fxB = createEl('span', { class: 'fx fx-b' });
+    ui.fxC = createEl('span', { class: 'fx fx-c' });
+    const bgFx = createEl('div', { class: 'bg-fx' }, ui.fxA, ui.fxB, ui.fxC);
     const bg = createEl('div', { class: 'bg', 'aria-hidden': 'true' },
       ui.bgArt,
       bgFx,
@@ -571,6 +571,49 @@
       if (ui.sizeOutput) ui.sizeOutput.textContent = settings.artSize + '%';
       if (ui.bottomInput) ui.bottomInput.value = String(settings.bottomOffset);
       if (ui.bottomOutput) ui.bottomOutput.textContent = settings.bottomOffset + ' px';
+      syncBgAnimation();
+    }
+
+    function updateBgFrame(now) {
+      const mode = settings.bgAnim;
+      if (mode === 'off') return;
+      const t = now / 1000;
+      if (mode === 'aurora') {
+        const p1 = t * (Math.PI * 2 / 22);
+        const p2 = t * (Math.PI * 2 / 26);
+        const p3 = t * (Math.PI * 2 / 30);
+        ui.fxA.style.transform = 'translate3d(' + (7 * Math.sin(p1)).toFixed(2) + '%, ' + (5 * Math.cos(p1)).toFixed(2) + '%, 0)';
+        ui.fxA.style.opacity = (0.59 + 0.09 * Math.sin(p1 + 0.6)).toFixed(3);
+        ui.fxB.style.transform = 'translate3d(' + (-8 * Math.sin(p2)).toFixed(2) + '%, ' + (6 * Math.cos(p2)).toFixed(2) + '%, 0)';
+        ui.fxB.style.opacity = (0.48 + 0.08 * Math.sin(p2 + 1.2)).toFixed(3);
+        ui.fxC.style.transform = 'translate3d(' + (5 * Math.sin(p3)).toFixed(2) + '%, ' + (-7 * Math.cos(p3)).toFixed(2) + '%, 0)';
+        ui.fxC.style.opacity = (0.41 + 0.07 * Math.sin(p3 + 2.1)).toFixed(3);
+      } else if (mode === 'flow') {
+        const p = t * (Math.PI * 2 / 22);
+        ui.fxA.style.transform = 'translate3d(' + (-22 + 44 * (0.5 - 0.5 * Math.cos(p))).toFixed(2) + '%, 0, 0) rotate(-16deg)';
+        ui.fxA.style.opacity = (0.61 - 0.11 * Math.cos(p)).toFixed(3);
+      } else if (mode === 'pulse') {
+        const p = t * (Math.PI * 2 / 8);
+        ui.fxA.style.transform = 'translate3d(0, 0, 0)';
+        ui.fxA.style.opacity = (0.52 - 0.14 * Math.cos(p)).toFixed(3);
+      }
+    }
+
+    function stopBgAnimation() {
+      if (bgTimer) {
+        clearInterval(bgTimer);
+        bgTimer = 0;
+      }
+    }
+
+    function syncBgAnimation() {
+      stopBgAnimation();
+      if (!isOpen || settings.bgAnim === 'off') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      updateBgFrame(performance.now());
+      bgTimer = setInterval(() => {
+        if (!document.hidden) updateBgFrame(performance.now());
+      }, 200);
     }
 
     function activeElementInPanel() {
@@ -1065,6 +1108,7 @@
       }
 
       startClock();
+      syncBgAnimation();
       setControls(true);
 
       requestAnimationFrame(() => {
@@ -1093,6 +1137,7 @@
 
       cancelAnimationFrame(raf);
       raf = 0;
+      stopBgAnimation();
 
       if (isOverlayFullscreen()) {
         try {
@@ -1266,6 +1311,7 @@
     }, 1000);
 
     function destroy() {
+      stopBgAnimation();
       close();
       window.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('fullscreenchange', onFullscreenChange);
@@ -1793,81 +1839,59 @@ const OVERLAY_CSS = `
 
 .bg-fx {
   position: absolute;
-  inset: -15%;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
   transition: opacity .5s ease;
+  contain: layout paint;
 }
+.root[data-bg-anim="off"] .bg-fx { display: none; }
 .root:not([data-bg-anim="off"]) .bg-fx { opacity: 1; }
 .bg-fx .fx {
   position: absolute;
   display: block;
-  width: 46vmax;
-  height: 46vmax;
+  width: 34vmax;
+  height: 34vmax;
   border-radius: 50%;
   opacity: 0;
-  filter: blur(64px);
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 78%, #7aa2ff) 0%, transparent 68%);
-  will-change: transform, opacity;
-  mix-blend-mode: screen;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 78%, #7aa2ff) 0%, color-mix(in srgb, var(--accent) 38%, transparent) 42%, transparent 74%);
 }
-.bg-fx .fx-a { left: 4%; top: -12%; }
+.root[data-bg-anim="aurora"] .fx,
+.root[data-bg-anim="flow"] .fx-a,
+.root[data-bg-anim="pulse"] .fx-a { will-change: transform, opacity; }
+.bg-fx .fx-a { left: 4%; top: -10%; }
 .bg-fx .fx-b {
-  width: 38vmax;
-  height: 38vmax;
-  right: 2%;
-  top: 18%;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 62%, #48d1c0) 0%, transparent 70%);
+  width: 30vmax;
+  height: 30vmax;
+  right: 4%;
+  top: 20%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 62%, #48d1c0) 0%, color-mix(in srgb, var(--accent) 30%, transparent) 44%, transparent 74%);
 }
 .bg-fx .fx-c {
-  width: 42vmax;
-  height: 42vmax;
-  left: 32%;
-  bottom: -22%;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 62%, #ff8fc7) 0%, transparent 70%);
-}
-@keyframes ytv-aurora-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: .34; }
-  50% { transform: translate3d(6%, 4%, 0) scale(1.14); opacity: .46; }
-}
-@keyframes ytv-aurora-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); opacity: .26; }
-  50% { transform: translate3d(-7%, 5%, 0) scale(.94); opacity: .4; }
-}
-@keyframes ytv-aurora-c {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(.96); opacity: .22; }
-  50% { transform: translate3d(4%, -6%, 0) scale(1.1); opacity: .34; }
-}
-.root[data-bg-anim="aurora"] .fx-a { animation: ytv-aurora-a 22s ease-in-out infinite; }
-.root[data-bg-anim="aurora"] .fx-b { animation: ytv-aurora-b 26s ease-in-out infinite; }
-.root[data-bg-anim="aurora"] .fx-c { animation: ytv-aurora-c 30s ease-in-out infinite; }
-@keyframes ytv-flow {
-  0%, 100% { transform: translate3d(-26%, -4%, 0) rotate(-8deg); opacity: .32; }
-  50% { transform: translate3d(24%, 5%, 0) rotate(-8deg); opacity: .52; }
+  width: 32vmax;
+  height: 32vmax;
+  left: 34%;
+  bottom: -16%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 62%, #ff8fc7) 0%, color-mix(in srgb, var(--accent) 30%, transparent) 44%, transparent 74%);
 }
 .root[data-bg-anim="flow"] .fx-a {
-  width: 72vmax;
-  height: 130vmax;
+  width: 64vmax;
+  height: 26vmax;
   left: 18%;
-  top: -32%;
-  background: linear-gradient(100deg, transparent 12%, color-mix(in srgb, var(--accent) 55%, transparent) 42%, color-mix(in srgb, #7aa2ff 34%, transparent) 58%, transparent 88%);
-  animation: ytv-flow 24s ease-in-out infinite;
+  top: 32%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 62%, #7aa2ff) 0%, color-mix(in srgb, var(--accent) 32%, transparent) 46%, transparent 76%);
 }
 .root[data-bg-anim="flow"] .fx-b,
 .root[data-bg-anim="flow"] .fx-c { display: none; }
-@keyframes ytv-pulse {
-  0%, 100% { transform: scale(1); opacity: .22; }
-  50% { transform: scale(1.12); opacity: .42; }
-}
 .root[data-bg-anim="pulse"] .fx-a {
-  width: 92vmax;
-  height: 92vmax;
+  width: 72vmax;
+  height: 72vmax;
   left: 50%;
   top: 50%;
-  margin: -46vmax 0 0 -46vmax;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 58%, transparent) 0%, transparent 62%);
-  animation: ytv-pulse 8s ease-in-out infinite;
+  margin: -36vmax 0 0 -36vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 58%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 46%, transparent 72%);
 }
 .root[data-bg-anim="pulse"] .fx-b,
 .root[data-bg-anim="pulse"] .fx-c { display: none; }

@@ -58,7 +58,7 @@ The panel opens with the sliders button in the top-right corner or the `S` key; 
 | Controls | **Auto** (opposite side from the info block), **Left**, **Right** |
 | Background animation | **None**, **Aurora** (slow color blobs), **Flow** (drifting light band), **Pulse** (soft breathing glow) |
 
-Background animations are pure CSS (transforms and opacity) and are disabled with `prefers-reduced-motion`. In the center layout the "Up next" card moves to the top-right corner, and in the right layout — to the bottom-left, so it does not overlap the cover.
+Background animations only move pre-rendered gradient layers with `transform` and `opacity`, updated a few times per second to keep GPU usage low, and are disabled with `prefers-reduced-motion`. In the center layout the "Up next" card moves to the top-right corner, and in the right layout — to the bottom-left, so it does not overlap the cover.
 
 ## View states
 
@@ -128,4 +128,4 @@ node --check ytmusic-tv/preview/mock-adapter.js
 - The design targets landscape screens. In portrait and very short windows the layout switches to a single column, and at extremely low heights the cover is hidden so the "Up next" card does not overlap the controls.
 - YouTube Music may change its internal API. All access goes through the adapter, so a change does not require rewriting the interface.
 
-Version: `0.8.0`.
+Version: `0.8.1`.
