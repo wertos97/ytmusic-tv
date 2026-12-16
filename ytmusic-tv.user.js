@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
-// @namespace    rnz.local/ytmusic-tv
-// @version      0.8.1
+// @namespace    https://github.com/wertos97/ytmusic-tv
+// @version      0.8.2
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT

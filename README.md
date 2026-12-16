@@ -128,4 +128,4 @@ node --check ytmusic-tv/preview/mock-adapter.js
 - The design targets landscape screens. In portrait and very short windows the layout switches to a single column, and at extremely low heights the cover is hidden so the "Up next" card does not overlap the controls.
 - YouTube Music may change its internal API. All access goes through the adapter, so a change does not require rewriting the interface.
 
-Version: `0.8.1`.
+Version: `0.8.2`.
