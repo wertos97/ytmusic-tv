@@ -2,7 +2,7 @@
 
 A fullscreen TV-style player view for YouTube Music. It adds a TV button to the player bar and opens a fullscreen overlay with cover art, track information, playback controls, a progress bar, an "Up next" card and an animated background.
 
-![YTMusic TV View](screenshots/classic.png)
+![YTMusic TV View](https://raw.githubusercontent.com/wertos97/ytmusic-tv/main/screenshots/classic.png)
 
 ## Features
 
@@ -19,7 +19,7 @@ A fullscreen TV-style player view for YouTube Music. It adds a TV button to the 
 
 | Center layout with "Up next" | View settings |
 |---|---|
-| ![Center layout](screenshots/center.png) | ![View settings](screenshots/settings.png) |
+| ![Center layout](https://raw.githubusercontent.com/wertos97/ytmusic-tv/main/screenshots/center.png) | ![View settings](https://raw.githubusercontent.com/wertos97/ytmusic-tv/main/screenshots/settings.png) |
 
 ## Settings
 
