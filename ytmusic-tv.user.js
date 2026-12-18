@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    https://github.com/wertos97/ytmusic-tv
-// @version      0.8.8
+// @version      0.8.9
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -959,6 +959,8 @@
 
       if (snap.accent && /^#[0-9a-f]{6}$/i.test(snap.accent)) {
         ui.root.style.setProperty('--accent', snap.accent);
+      } else if (snap.accentReady) {
+        ui.root.style.removeProperty('--accent');
       }
 
       const track = snap.track || null;
@@ -1617,46 +1619,45 @@
       if (!response.ok) return null;
       const blob = await response.blob();
       const bitmap = await createImageBitmap(blob);
-      const size = 20;
+      const maxSide = 96;
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
       const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context) return null;
-      const side = Math.min(bitmap.width, bitmap.height);
-      const sx = (bitmap.width - side) / 2;
-      const sy = (bitmap.height - side) / 2;
-      context.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+      if (!context) {
+        if (typeof bitmap.close === 'function') bitmap.close();
+        return null;
+      }
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       if (typeof bitmap.close === 'function') bitmap.close();
 
-      const data = context.getImageData(0, 0, size, size).data;
-      let r = 0;
-      let g = 0;
-      let b = 0;
+      const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cosSum = 0;
+      let sinSum = 0;
+      let satSum = 0;
+      let lightSum = 0;
       let weightSum = 0;
 
       for (let i = 0; i < data.length; i += 4) {
-        const red = data[i];
-        const green = data[i + 1];
-        const blue = data[i + 2];
-        const max = Math.max(red, green, blue);
-        const min = Math.min(red, green, blue);
-        const saturation = max ? (max - min) / max : 0;
-        const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
-        if (luminance < 0.07 || luminance > 0.93) continue;
-        const weight = 0.25 + saturation * 2;
-        r += red * weight;
-        g += green * weight;
-        b += blue * weight;
+        const hsl = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+        if (hsl.l < 0.1 || hsl.l > 0.92 || hsl.s < 0.16) continue;
+        const weight = hsl.s * hsl.s;
+        const angle = hsl.h * Math.PI * 2;
+        cosSum += Math.cos(angle) * weight;
+        sinSum += Math.sin(angle) * weight;
+        satSum += hsl.s * weight;
+        lightSum += hsl.l * weight;
         weightSum += weight;
       }
 
-      if (!weightSum) return null;
-      const hsl = rgbToHsl(r / weightSum, g / weightSum, b / weightSum);
+      if (weightSum < 0.2) return null;
+      let hue = Math.atan2(sinSum, cosSum) / (Math.PI * 2);
+      if (hue < 0) hue += 1;
       return hslToHex(
-        hsl.h,
-        clamp(hsl.s, 0.38, 0.82),
-        clamp(hsl.l, 0.54, 0.68)
+        hue,
+        clamp(satSum / weightSum, 0.4, 0.8),
+        clamp(lightSum / weightSum, 0.54, 0.68)
       );
     }
 
@@ -1729,7 +1730,8 @@
             muted,
             rate,
             repeat,
-            accent: lastTrack ? accentCache.get(lastTrack.videoId) || null : null
+            accent: lastTrack ? accentCache.get(lastTrack.videoId) || null : null,
+            accentReady: lastTrack ? accentCache.has(lastTrack.videoId) : false
           });
         }
 
@@ -1798,7 +1800,8 @@
           muted,
           rate,
           repeat,
-          accent: accentCache.get(videoId) || null
+          accent: accentCache.get(videoId) || null,
+          accentReady: accentCache.has(videoId)
         });
         lastGood = Object.assign({}, snapshot);
         transitionSince = 0;
