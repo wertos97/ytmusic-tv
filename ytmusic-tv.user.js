@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    https://github.com/wertos97/ytmusic-tv
-// @version      0.8.3
+// @version      0.8.4
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -268,13 +268,17 @@
     injectCss(shadow, OVERLAY_CSS);
 
     function preload(url) {
-      if (!url) return Promise.resolve(false);
+      if (!url) return Promise.resolve({ ok: false, width: 0, height: 0 });
       if (preloadCache.has(url)) return preloadCache.get(url);
       const promise = new Promise((resolve) => {
         const image = new Image();
         image.decoding = 'async';
-        image.onload = () => resolve(true);
-        image.onerror = () => resolve(false);
+        image.onload = () => resolve({
+          ok: true,
+          width: image.naturalWidth || 0,
+          height: image.naturalHeight || 0
+        });
+        image.onerror = () => resolve({ ok: false, width: 0, height: 0 });
         image.src = url;
       });
       preloadCache.set(url, promise);
@@ -293,17 +297,23 @@
       }
       if (img.dataset.url === url) return;
       img.dataset.url = url;
-      preload(url).then((ok) => {
+      preload(url).then((info) => {
         if (img.dataset.url !== url) return;
-        if (!ok) {
+        if (!info.ok) {
           img.removeAttribute('src');
           return;
         }
         img.src = url;
-        if (img === ui.art) {
+        const ratio = info.width > 0 && info.height > 0 ? info.width / info.height : 1;
+        const safeRatio = ratio >= 0.8 && ratio <= 2.4 ? ratio : 1;
+        if (img === ui.art && ui.artWrap) {
+          ui.artWrap.style.aspectRatio = String(safeRatio);
           img.classList.remove('art-in');
           void img.offsetWidth;
           img.classList.add('art-in');
+        }
+        if (img === ui.nextArt && ui.nextArtWrap) {
+          ui.nextArtWrap.style.aspectRatio = String(safeRatio);
         }
       });
     }
@@ -2349,8 +2359,9 @@ const OVERLAY_CSS = `
   transform: none;
 }
 .next-art-wrap {
-  width: clamp(48px, 4vw, 62px);
   height: clamp(48px, 4vw, 62px);
+  width: auto;
+  aspect-ratio: 1;
   border-radius: 12px;
   overflow: hidden;
   background: #151820;
@@ -2361,7 +2372,6 @@ const OVERLAY_CSS = `
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1.6);
 }
 .next-text { min-width: 0; }
 .next-label {
