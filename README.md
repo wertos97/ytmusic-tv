@@ -8,6 +8,7 @@ A fullscreen TV-style player view for YouTube Music. It adds a TV button to the 
 
 - Fullscreen, TV-style player view for YouTube Music.
 - Cover art, title and artist, with three layouts: **Classic** (cover left, text right), **Center** (cover above text) and **Right** (cover right, text left).
+- Artwork keeps its real shape: square album art stays square and uncropped, 16:9 video art fills a 16:9 frame, and art-track thumbnails with a centered square cover are cropped cleanly to the square album art.
 - Previous / play-pause / next controls, clickable progress bar and volume/mute OSD.
 - **Up next** card during the last 15 seconds of a track.
 - Animated background: **Aurora**, **Flow**, **Pulse** or **None**. Animations are lightweight (only transform and opacity, a few updates per second) and disabled under `prefers-reduced-motion`.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    https://github.com/wertos97/ytmusic-tv
-// @version      0.8.6
+// @version      0.8.7
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -268,20 +268,113 @@
     const shadow = overlayHost.attachShadow({ mode: 'open' });
     injectCss(shadow, OVERLAY_CSS);
 
-    function preload(url) {
-      if (!url) return Promise.resolve({ ok: false, width: 0, height: 0 });
-      if (preloadCache.has(url)) return preloadCache.get(url);
-      const promise = new Promise((resolve) => {
+    function artworkSources(url) {
+      const list = [];
+      try {
+        const parsed = new URL(url, location.href);
+        const host = parsed.hostname.toLowerCase();
+        if (host === 'i.ytimg.com' || host === 'img.youtube.com' || host === 'ytimg.com') {
+          const match = parsed.pathname.match(/^\/vi(?:_webp)?\/([^/]+)\//);
+          if (match) {
+            const base = 'https://i.ytimg.com/vi/' + match[1] + '/';
+            list.push(base + 'maxresdefault.jpg', base + 'hq720.jpg');
+            if (!list.includes(parsed.href)) list.push(parsed.href);
+            list.push(base + 'hqdefault.jpg');
+            return list;
+          }
+        }
+      } catch (err) { /* ignore */ }
+      list.push(url);
+      return list;
+    }
+
+    function loadImage(url) {
+      return new Promise((resolve) => {
         const image = new Image();
         image.decoding = 'async';
         image.onload = () => resolve({
           ok: true,
+          url,
           width: image.naturalWidth || 0,
           height: image.naturalHeight || 0
         });
-        image.onerror = () => resolve({ ok: false, width: 0, height: 0 });
+        image.onerror = () => resolve({ ok: false, url, width: 0, height: 0 });
         image.src = url;
       });
+    }
+
+    async function detectLetterboxSquare(url, width, height) {
+      if (!(width > 0 && height > 0) || width / height < 1.45) return false;
+      try {
+        const host = new URL(url, location.href).hostname.toLowerCase();
+        if (!/(^|\.)ytimg\.com$/.test(host)) return false;
+      } catch (err) {
+        return false;
+      }
+      try {
+        const response = await fetch(url, {
+          mode: 'cors',
+          credentials: 'omit',
+          cache: 'force-cache'
+        });
+        if (!response.ok) return false;
+        const bitmap = await createImageBitmap(await response.blob());
+        const sampleWidth = 96;
+        const sampleHeight = Math.max(8, Math.round(sampleWidth * bitmap.height / bitmap.width));
+        const canvas = document.createElement('canvas');
+        canvas.width = sampleWidth;
+        canvas.height = sampleHeight;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) {
+          if (typeof bitmap.close === 'function') bitmap.close();
+          return false;
+        }
+        context.drawImage(bitmap, 0, 0, sampleWidth, sampleHeight);
+        if (typeof bitmap.close === 'function') bitmap.close();
+        const data = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
+        const columnIsDark = (x) => {
+          let dark = 0;
+          for (let y = 0; y < sampleHeight; y++) {
+            const i = (y * sampleWidth + x) * 4;
+            const luminance = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            if (luminance < 28) dark++;
+          }
+          return dark / sampleHeight > 0.8;
+        };
+        let left = 0;
+        while (left < sampleWidth / 2 && columnIsDark(left)) left++;
+        let right = 0;
+        while (right < sampleWidth / 2 && columnIsDark(sampleWidth - 1 - right)) right++;
+        const leftFraction = left / sampleWidth;
+        const rightFraction = right / sampleWidth;
+        const innerFraction = 1 - leftFraction - rightFraction;
+        const innerAspect = innerFraction * (width / height);
+        return leftFraction >= 0.08 && rightFraction >= 0.08 &&
+          Math.abs(leftFraction - rightFraction) <= 0.06 &&
+          innerFraction >= 0.45 && innerFraction <= 0.72 &&
+          Math.abs(innerAspect - 1) <= 0.2;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function preload(url) {
+      if (!url) return Promise.resolve({ ok: false, width: 0, height: 0, letterbox: false });
+      if (preloadCache.has(url)) return preloadCache.get(url);
+      const promise = (async () => {
+        for (const source of artworkSources(url)) {
+          const loaded = await loadImage(source);
+          if (!loaded.ok || !(loaded.width > 0) || !(loaded.height > 0)) continue;
+          return {
+            ok: true,
+            url: loaded.url,
+            width: loaded.width,
+            height: loaded.height,
+            letterbox: await detectLetterboxSquare(loaded.url, loaded.width, loaded.height)
+          };
+        }
+        return { ok: false, width: 0, height: 0, letterbox: false };
+      })();
       preloadCache.set(url, promise);
       if (preloadCache.size > 80) {
         const first = preloadCache.keys().next().value;
@@ -304,9 +397,9 @@
           img.removeAttribute('src');
           return;
         }
-        img.src = url;
+        img.src = info.url || url;
         const ratio = info.width > 0 && info.height > 0 ? info.width / info.height : 1;
-        const safeRatio = ratio >= 0.8 && ratio <= 2.4 ? ratio : 1;
+        const safeRatio = info.letterbox ? 1 : (ratio >= 0.8 && ratio <= 2.4 ? ratio : 1);
         if (img === ui.art && ui.artWrap) {
           ui.artWrap.style.aspectRatio = String(safeRatio);
           img.classList.remove('art-in');
@@ -1436,22 +1529,27 @@
       return { title, artist, videoId, artwork };
     }
 
-    function upscaleSquareArtwork(url) {
+    function upgradeArtworkUrl(url) {
       try {
         const parsed = new URL(url, location.href);
-        if (!/^lh\d+\.googleusercontent\.com$/i.test(parsed.hostname)) return '';
-        if (/=w\d+-h\d+/.test(parsed.pathname)) {
-          parsed.pathname = parsed.pathname.replace(/=w\d+-h\d+/, '=w1080-h1080');
-        } else {
-          parsed.pathname += '=w1080-h1080-l90-rj';
+        const host = parsed.hostname.toLowerCase();
+        if (/^lh\d+\.googleusercontent\.com$/.test(host)) {
+          if (/=w\d+-h\d+/.test(parsed.pathname)) {
+            parsed.pathname = parsed.pathname.replace(/=w\d+-h\d+/, '=w1080-h1080');
+          } else {
+            parsed.pathname += '=w1080-h1080-l90-rj';
+          }
+          return parsed.href;
         }
-        return parsed.href;
-      } catch (err) {
-        return '';
-      }
+        if (host === 'i.ytimg.com' || host === 'img.youtube.com' || host === 'ytimg.com') {
+          const match = parsed.pathname.match(/^\/vi(?:_webp)?\/([^/]+)\//);
+          if (match) return 'https://i.ytimg.com/vi/' + match[1] + '/maxresdefault.jpg';
+        }
+      } catch (err) { /* ignore */ }
+      return '';
     }
 
-    function readSquareArtwork() {
+    function readArtwork() {
       const selectors = [
         'ytmusic-player-bar .thumbnail-image-wrapper img',
         'ytmusic-player-bar .thumbnail img',
@@ -1467,7 +1565,7 @@
         if (!img) continue;
         const src = img.currentSrc || img.getAttribute('src') || img.src || '';
         if (!src || /^data:/i.test(src)) continue;
-        const upgraded = upscaleSquareArtwork(src);
+        const upgraded = upgradeArtworkUrl(src);
         if (upgraded) return upgraded;
       }
       return '';
@@ -1655,17 +1753,9 @@
           });
         }
 
-        let artwork = readSquareArtwork();
-        try {
-          if (!artwork && typeof player.getPlayerResponse === 'function') {
-            const response = player.getPlayerResponse();
-            const thumbs = response && response.videoDetails &&
-              response.videoDetails.thumbnail && response.videoDetails.thumbnail.thumbnails;
-            if (thumbs && thumbs.length) artwork = thumbs[thumbs.length - 1].url;
-          }
-        } catch (err) { /* ignore */ }
+        let artwork = readArtwork();
         if (!artwork && videoId) {
-          artwork = 'https://i.ytimg.com/vi/' + videoId + '/hq720.jpg';
+          artwork = 'https://i.ytimg.com/vi/' + videoId + '/maxresdefault.jpg';
         }
 
         const track = {
