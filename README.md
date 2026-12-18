@@ -14,6 +14,7 @@ A fullscreen TV-style player view for YouTube Music. It adds a TV button to the 
 - Settings panel with layout, cover size, bottom edge offset, controls side and background animation. Settings are stored in `localStorage` under `ytv.settings.v1`.
 - Clear states for playing, paused, last 15 seconds, ads, nothing playing, live streams and player errors.
 - Keyboard shortcuts for playback, seeking, volume and settings.
+- While the view is open, the YouTube Music page underneath is hidden from rendering, and playing music videos are temporarily lowered to the lowest video quality. Both are restored when the view closes.
 
 ## Screenshots
 

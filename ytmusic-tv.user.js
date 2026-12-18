@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    https://github.com/wertos97/ytmusic-tv
-// @version      0.8.5
+// @version      0.8.6
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -252,6 +252,7 @@
     let savedHtmlOverflow = '';
     let savedBodyOverflow = '';
     let appWasInert = false;
+    let savedAppVisibility = '';
     let lastAnnouncedId = '';
     let playIconState = null;
     let lastNextPaint = 0;
@@ -1093,7 +1094,14 @@
 
       const app = document.querySelector('ytmusic-app');
       appWasInert = app ? !!app.inert : false;
-      if (app) app.inert = true;
+      if (app) {
+        app.inert = true;
+        savedAppVisibility = app.style.visibility;
+        app.style.visibility = 'hidden';
+      }
+      if (typeof adapter.setBackgroundMode === 'function') {
+        try { adapter.setBackgroundMode(true); } catch (err) { /* ignore */ }
+      }
 
       overlayHost.style.display = 'block';
       if (triggerHost) triggerHost.style.display = 'none';
@@ -1157,7 +1165,14 @@
       }
 
       const app = document.querySelector('ytmusic-app');
-      if (app) app.inert = appWasInert;
+      if (app) {
+        app.inert = appWasInert;
+        app.style.visibility = savedAppVisibility;
+        savedAppVisibility = '';
+      }
+      if (typeof adapter.setBackgroundMode === 'function') {
+        try { adapter.setBackgroundMode(false); } catch (err) { /* ignore */ }
+      }
       document.documentElement.style.overflow = savedHtmlOverflow;
       if (document.body) document.body.style.overflow = savedBodyOverflow;
 
@@ -1340,6 +1355,9 @@
     const accentCache = new Map();
     const pendingAccent = new Set();
     let timer = null;
+    let backgroundMode = false;
+    let lowQualityApplied = false;
+    let savedPreferredQuality = '';
     let startedAt = performance.now();
     let lastTrack = null;
     let lastGood = null;
@@ -1687,8 +1705,68 @@
       }
     }
 
+    function applyBackgroundQuality() {
+      if (!backgroundMode || lowQualityApplied) return;
+      const player = findPlayer();
+      if (!player || typeof player.setPlaybackQualityRange !== 'function') return;
+      let video = null;
+      try {
+        video = document.querySelector('video.html5-main-video') || document.querySelector('video');
+      } catch (err) {
+        video = null;
+      }
+      if (!video || !(video.videoWidth > 0) || !(video.videoHeight > 0) || video.paused) return;
+      try {
+        if (!savedPreferredQuality && typeof player.getPreferredQuality === 'function') {
+          savedPreferredQuality = String(player.getPreferredQuality() || 'auto');
+        }
+        player.setPlaybackQualityRange('tiny', 'tiny');
+        if (typeof player.setPlaybackQuality === 'function') player.setPlaybackQuality('tiny');
+        lowQualityApplied = true;
+      } catch (err) {
+        /* ignore */
+      }
+    }
+
+    function restoreBackgroundQuality() {
+      if (!lowQualityApplied) return;
+      lowQualityApplied = false;
+      const player = findPlayer();
+      let target = 'auto';
+      try {
+        if (savedPreferredQuality && savedPreferredQuality !== 'auto' &&
+            typeof player.getAvailableQualityLevels === 'function') {
+          const levels = player.getAvailableQualityLevels();
+          if (Array.isArray(levels) && levels.indexOf(savedPreferredQuality) !== -1) {
+            target = savedPreferredQuality;
+          }
+        }
+      } catch (err) {
+        target = 'auto';
+      }
+      savedPreferredQuality = '';
+      if (!player) return;
+      try {
+        if (typeof player.setPlaybackQualityRange === 'function') {
+          player.setPlaybackQualityRange(target, target);
+        }
+        if (typeof player.setPlaybackQuality === 'function') {
+          player.setPlaybackQuality(target);
+        }
+      } catch (err) {
+        /* ignore */
+      }
+    }
+
+    function setBackgroundMode(active) {
+      backgroundMode = !!active;
+      if (backgroundMode) applyBackgroundQuality();
+      else restoreBackgroundQuality();
+    }
+
     function emit() {
       if (!listeners.size) return;
+      if (backgroundMode) applyBackgroundQuality();
       const snap = readSnapshot();
       for (const listener of Array.from(listeners)) {
         try {
@@ -1806,7 +1884,8 @@
       subscribe,
       command,
       retry,
-      getSnapshot: readSnapshot
+      getSnapshot: readSnapshot,
+      setBackgroundMode
     };
   }
 
