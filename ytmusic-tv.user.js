@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    https://github.com/wertos97/ytmusic-tv
-// @version      0.8.4
+// @version      0.8.5
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -1418,6 +1418,43 @@
       return { title, artist, videoId, artwork };
     }
 
+    function upscaleSquareArtwork(url) {
+      try {
+        const parsed = new URL(url, location.href);
+        if (!/^lh\d+\.googleusercontent\.com$/i.test(parsed.hostname)) return '';
+        if (/=w\d+-h\d+/.test(parsed.pathname)) {
+          parsed.pathname = parsed.pathname.replace(/=w\d+-h\d+/, '=w1080-h1080');
+        } else {
+          parsed.pathname += '=w1080-h1080-l90-rj';
+        }
+        return parsed.href;
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function readSquareArtwork() {
+      const selectors = [
+        'ytmusic-player-bar .thumbnail-image-wrapper img',
+        'ytmusic-player-bar .thumbnail img',
+        'ytmusic-player #song-image img'
+      ];
+      for (const selector of selectors) {
+        let img = null;
+        try {
+          img = document.querySelector(selector);
+        } catch (err) {
+          img = null;
+        }
+        if (!img) continue;
+        const src = img.currentSrc || img.getAttribute('src') || img.src || '';
+        if (!src || /^data:/i.test(src)) continue;
+        const upgraded = upscaleSquareArtwork(src);
+        if (upgraded) return upgraded;
+      }
+      return '';
+    }
+
     function baseSnapshot(extra) {
       return Object.assign({
         status: 'loading',
@@ -1600,9 +1637,9 @@
           });
         }
 
-        let artwork = '';
+        let artwork = readSquareArtwork();
         try {
-          if (typeof player.getPlayerResponse === 'function') {
+          if (!artwork && typeof player.getPlayerResponse === 'function') {
             const response = player.getPlayerResponse();
             const thumbs = response && response.videoDetails &&
               response.videoDetails.thumbnail && response.videoDetails.thumbnail.thumbnails;
