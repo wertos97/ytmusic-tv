@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTMusic TV View
 // @namespace    https://github.com/wertos97/ytmusic-tv
-// @version      0.8.7
+// @version      0.8.8
 // @description  Fullscreen TV-style player view for YouTube Music
 // @author       wertos97
 // @license      MIT
@@ -332,19 +332,32 @@
         context.drawImage(bitmap, 0, 0, sampleWidth, sampleHeight);
         if (typeof bitmap.close === 'function') bitmap.close();
         const data = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
-        const columnIsDark = (x) => {
-          let dark = 0;
+        const background = [0, 0, 0];
+        for (let y = 0; y < sampleHeight; y++) {
+          const i = y * sampleWidth * 4;
+          background[0] += data[i];
+          background[1] += data[i + 1];
+          background[2] += data[i + 2];
+        }
+        background[0] /= sampleHeight;
+        background[1] /= sampleHeight;
+        background[2] /= sampleHeight;
+        const matchesBackground = (x) => {
+          let matches = 0;
           for (let y = 0; y < sampleHeight; y++) {
             const i = (y * sampleWidth + x) * 4;
-            const luminance = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-            if (luminance < 28) dark++;
+            if (Math.abs(data[i] - background[0]) <= 30 &&
+              Math.abs(data[i + 1] - background[1]) <= 30 &&
+              Math.abs(data[i + 2] - background[2]) <= 30) {
+              matches++;
+            }
           }
-          return dark / sampleHeight > 0.8;
+          return matches / sampleHeight >= 0.85;
         };
         let left = 0;
-        while (left < sampleWidth / 2 && columnIsDark(left)) left++;
+        while (left < sampleWidth / 2 && matchesBackground(left)) left++;
         let right = 0;
-        while (right < sampleWidth / 2 && columnIsDark(sampleWidth - 1 - right)) right++;
+        while (right < sampleWidth / 2 && matchesBackground(sampleWidth - 1 - right)) right++;
         const leftFraction = left / sampleWidth;
         const rightFraction = right / sampleWidth;
         const innerFraction = 1 - leftFraction - rightFraction;
@@ -1533,7 +1546,7 @@
       try {
         const parsed = new URL(url, location.href);
         const host = parsed.hostname.toLowerCase();
-        if (/^lh\d+\.googleusercontent\.com$/.test(host)) {
+        if (/^(?:lh\d+|yt3)\.googleusercontent\.com$/.test(host)) {
           if (/=w\d+-h\d+/.test(parsed.pathname)) {
             parsed.pathname = parsed.pathname.replace(/=w\d+-h\d+/, '=w1080-h1080');
           } else {
